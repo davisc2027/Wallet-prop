@@ -1,5 +1,5 @@
 /* Wallet service worker. Bump VERSION to invalidate all caches. All URLs are relative to the SW scope (works under a subpath). */
-const VERSION = "v1";
+const VERSION = "v3";
 const CACHE = "wallet-" + VERSION;
 const FONT_CACHE = "wallet-fonts-" + VERSION;
 const PRECACHE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
