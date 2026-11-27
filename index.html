@@ -4,6 +4,10 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f2f2f7" id="tcm">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wallet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Wallet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@300;400&family=Nunito:wght@300&display=swap">
@@ -14,9 +18,9 @@
 :root[data-theme=dark]{--bg:#000;--fg:#fff;--panel:#1c1c1e;--line:rgba(84,84,88,.55);--dim:rgba(235,235,245,.6);--fill:rgba(118,118,128,.24);--seg:#636366;--tint:#6b8cff;--red:#ff453a;--sh:rgba(0,0,0,.55);--cbg:rgba(70,70,74,.6)}
 [hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:17px/1.3 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;overscroll-behavior:none;background:var(--bg);color:var(--fg);font:17px/1.3 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
-#app{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden;display:flex;flex-direction:column}
+#app{position:fixed;top:0;left:0;right:0;height:var(--vvh,100%);max-width:480px;margin:0 auto;overflow:hidden;display:flex;flex-direction:column}
 .nosb{--sbh:0px;--top:calc(var(--sat) + var(--top-extra));--dtop:max(var(--sat),20px)}.nosb #sb{display:none}.nosb #app{padding-top:var(--top)}
 .sa.nosb{--top:calc(max(var(--sat),47px) + var(--top-extra));--dtop:max(var(--sat),54px)}
 .sh{max-height:min(90%,calc(100% - var(--top) - 8px))!important}
@@ -114,7 +118,7 @@ h1{font-size:34px;font-weight:700;margin:0;letter-spacing:.2px}
 .modal{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.4);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;display:flex;align-items:flex-end}
 .modal.on{opacity:1;visibility:visible}
 .sh{width:100%;max-height:90%;overflow-y:auto;background:var(--bg);border-radius:14px 14px 0 0;padding:0 0 calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .6s var(--sp)}
-.on .sh{transform:none}
+.on .sh{transform:none}.sh{scroll-padding:64px 0 28px;overscroll-behavior:contain}#fPrev .tki,#fPrev .tk{transform-style:flat;backface-visibility:visible;-webkit-backface-visibility:visible}
 .shh{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 18px;background:var(--bg)}
 .shh>:last-child{justify-self:end}.shh>:first-child{justify-self:start}
 .grp input{display:block;width:100%;background:none;border:0;border-bottom:.5px solid var(--line);color:var(--fg);font-size:16px;padding:12px 0;outline:0;-webkit-user-select:text;user-select:text}
@@ -175,13 +179,13 @@ h1{font-size:34px;font-weight:700;margin:0;letter-spacing:.2px}
   <label class="tg"><span>Show status bar</span><input type="checkbox" id="sSb"></label></div>
   <div class="grp"><div class="phr"><button id="avSet">Profile Photo</button><button id="avAdj">Adjust</button><button id="avDel">Remove</button></div></div>
   <button class="danger" id="reset">Restore Sample Passes</button></div></div>
-</div>
 <div class="modal" id="cm"><div class="sh"><div class="shh"><button type="button" id="cCancel">Cancel</button><b>Adjust Photo</b><button type="button" id="cDone" class="b">Done</button></div>
  <div class="cf" id="cf"><img id="cImg" alt=""></div>
  <div class="phr" style="margin:0 16px"><button type="button" id="cRot">Rotate 90°</button><button type="button" id="cReset">Reset</button></div>
  <div class="grp" style="margin-top:10px"><input type="range" class="rng" id="cZoom" min="100" max="500" value="100" aria-label="Zoom"></div>
  <p class="chint">Drag to move · pinch or scroll to zoom · double-tap to zoom in/out</p></div></div>
 <div class="toast" id="toast"></div>
+</div>
 <script>
 const $=s=>document.querySelector(s),S=$("#stack"),D=$("#detail"),SH=$("#sheet"),RM=matchMedia("(prefers-reduced-motion: reduce)").matches,T=ms=>RM?1:ms;
 const SP=(()=>{if(!CSS.supports("transition-timing-function","linear(0,1)"))return"cubic-bezier(.3,1.25,.5,1)";const a=[],w=13,z=.72,wd=w*Math.sqrt(1-z*z);for(let i=0;i<=40;i++){const t=i/40*.75;a.push((1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t))).toFixed(3))}a[40]=1;return`linear(${a})`})();
@@ -375,5 +379,15 @@ function openCrop(src,ar,round,maxW,st0){return new Promise(done=>{const cm=F("c
   x.translate(ow/2+cx*k,oh/2+cy*k);x.rotate(r*Math.PI/180);x.drawImage(im,-w*s*k/2,-h*s*k/2,w*s*k,h*s*k);
   let out="";try{out=c.toDataURL("image/jpeg",.9)}catch(err){}end(out?{out,state:{r,z,fx:cx/(rw()*s),fy:cy/(rh()*s)}}:null)}})}
 try{if(navigator.standalone||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches)document.body.classList.add("sa")}catch(e){}
+/* keyboard / viewport */
+(()=>{const vv=window.visualViewport,rs=document.documentElement.style,se=()=>document.scrollingElement||document.documentElement;
+ const reset=()=>{if(window.scrollY||se().scrollTop){window.scrollTo(0,0);se().scrollTop=0}};
+ const sync=()=>{if(vv)rs.setProperty("--vvh",Math.round(vv.height)+"px");reset()};
+ if(vv){vv.addEventListener("resize",sync);vv.addEventListener("scroll",sync)}window.addEventListener("scroll",reset,{passive:true});
+ const reveal=el=>{const sh=el.closest(".sh");if(!sh)return;const r=el.getBoundingClientRect(),b=sh.getBoundingClientRect(),top=b.top+64,bot=b.bottom-24;
+  if(r.top<top||r.bottom>bot)sh.scrollTop+=r.top-top-Math.max(0,(bot-top-r.height)/3)};
+ document.addEventListener("focusin",e=>{const t=e.target;if(!t.matches("input,textarea"))return;reset();[60,320].forEach(d=>setTimeout(()=>{sync();if(document.activeElement===t)reveal(t)},d))});
+ document.addEventListener("focusout",()=>setTimeout(sync,80));sync()})();
+try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>{try{navigator.serviceWorker.register("./sw.js").catch(()=>{})}catch(e){}})}catch(e){}
 applySet();drawAv();render(1);
 </script></body></html>
